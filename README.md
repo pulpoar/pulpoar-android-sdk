@@ -1,7 +1,7 @@
 # PulpoAR Android SDK
 
-Virtual try-on and skin analysis for native Android apps: Try-On as a Jetpack Compose view or as a headless Kit you
-build your own UI on, and SkinAI as a headless Kit.
+Virtual try-on and skin analysis for native Android apps, each as a ready-made UI (Jetpack Compose) or as a headless
+Kit you build your own UI on.
 
 This repository is the public home of the SDK: install instructions, changelog and release verification.
 The libraries themselves are served as a Maven repository from the PulpoAR CDN. The source is private.
@@ -24,13 +24,14 @@ metadata and the POM), so you cannot end up with an untested combination.
 
 - Android 7.0 (API 24) or newer
 - Built and tested with `compileSdk` 36, Android Gradle Plugin 8.13.2, Kotlin 2.2.21 and Java 17. Other versions may
-  work but are not tested by the release checks. `tryon-ui` needs the Kotlin Compose compiler plugin (`org.jetbrains.kotlin.plugin.compose`).
+  work but are not tested by the release checks. `tryon-ui`, and `skinai-ui` when you use its `PulpoSkinAIView` composable, need the Kotlin Compose compiler plugin (`org.jetbrains.kotlin.plugin.compose`).
 - Native libraries ship for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`. The release checks run the build against the
   Gradle toolchain above; they do not run on a device or emulator.
 - **16 KB page size:** the 64-bit native libraries (`arm64-v8a`, `x86_64`) of the engine pinned by `0.1.0`
   (`0.0.3`) are 16 KB aligned, and every release checks that. `armeabi-v7a` and `x86` stay 4 KB: 16 KB page devices are
   64-bit only, and Google Play's requirement covers 64-bit libraries. `0.1.0-rc.1` (engine `0.0.2`) is not aligned and
-  cannot go to Google Play as a new app targeting Android 15 or newer. See the [changelog](CHANGELOG.md).
+  cannot go to Google Play as a new app targeting Android 15 or newer. SkinAI's engine (`com.pulpoar:pulpo-skinai:0.2.0`)
+  is 16 KB aligned too. See the [changelog](CHANGELOG.md).
 
 The manifest permissions `INTERNET`, `ACCESS_NETWORK_STATE` and `CAMERA` are merged in by the SDK. The camera permission
 is requested by the UI; photo uploads use the system photo picker and need no permission.
@@ -126,6 +127,22 @@ camera and engine and keeps the session. `Mode.Photo` renders a bitmap you pass 
 permission. `setIntensity`, `clear` and `snapshot` are on the same class; `tryOnEvents` delivers the web plugin's try-on events, and a UI of your own reports its shopper actions with `track(PulpoTryOnEvent)`. API reference
 pages for the public classes are not published yet; the source of truth is the released AAR's Kotlin signatures (your IDE
 shows the KDoc).
+
+### Ready-made skin analysis (`skinai-ui`)
+
+Configure the SDK once in your `Application`, then start the activity, or show the composable in your own screen. The
+UI asks for the camera permission itself; photos are analyzed on the device and never uploaded.
+
+```kotlin
+PulpoSkinAIKit.configure(this, PulpoSkinAIConfiguration(PulpoSkinAIAnalyticsConsent.PENDING)) // Application.onCreate
+
+startActivity(PulpoSkinAIActivity.intent(context, "my-project"))  // full screen
+PulpoSkinAIView("my-project", modifier = Modifier.fillMaxSize())   // or in a composable
+```
+
+`PulpoSkinAIUIConfiguration` takes the language and the product tap, close, error and event callbacks. To build your
+own screens, use `skinai-kit`: `PulpoSkinAIProject.load`, then `PulpoSkinAnalyzer` to `checkFace` live frames and
+`analyze` a photo.
 
 [`consumer/`](consumer) is a minimal app using the UI (`-Pproduct=skinai`: the SkinAI UI instead); the release
 workflow builds it against the published files. Build it yourself:
