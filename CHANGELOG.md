@@ -8,6 +8,16 @@ bare version (`0.2.0`, `0.2.0-rc.1`).
 
 ## Unreleased
 
+## SkinAI 0.2.0
+
+First SkinAI release: `skinai-ui` and `skinai-kit` 0.2.0. Pins engine `com.pulpoar:pulpo-skinai:0.2.0`, unchanged from
+`0.2.0-rc.2`. No API changes.
+
+- **Faster images in `skinai-ui`:** the project's images start loading when the project loads and are kept on disk
+  across launches (up to 200 MB in the app's cache directory).
+- **Result page:** the external product view and Email Results buttons stay under the Skin Report instead of scrolling
+  away, and product cards in a row share one height, so their Add to Cart buttons line up.
+
 ## SkinAI 0.2.0-rc.2
 
 Second SkinAI preview: adds `skinai-ui`, the ready-made skin analysis, next to `skinai-kit`. Both 0.2.0-rc.2; pins
